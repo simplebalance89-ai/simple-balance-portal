@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Simple Balance — Product portal. Built different. Built by Peter.">
+<title>Simple Balance — Product Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --gold: #D4A017;
+    --gold-light: #FFE082;
+    --gold-dark: #B8860B;
+    --cream: #FFFEF7;
+    --dark: #0D0D1A;
+    --dark-card: #12122A;
+    --dark-surface: #1A1A36;
+    --muted: #8A7A5A;
+    --border: rgba(255,255,255,0.06);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--dark);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ===== ANIMATED BACKGROUND ===== */
+.bg-glow {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+.bg-glow::before {
+    content: '';
+    position: absolute;
+    top: -40%; left: -20%;
+    width: 60%; height: 80%;
+    background: radial-gradient(ellipse, rgba(212,160,23,0.04) 0%, transparent 70%);
+    animation: drift1 20s ease-in-out infinite;
+}
+.bg-glow::after {
+    content: '';
+    position: absolute;
+    bottom: -30%; right: -15%;
+    width: 50%; height: 70%;
+    background: radial-gradient(ellipse, rgba(212,160,23,0.03) 0%, transparent 70%);
+    animation: drift2 25s ease-in-out infinite;
+}
+@keyframes drift1 {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(10%, 8%); }
+}
+@keyframes drift2 {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-8%, -6%); }
+}
+
+/* ===== NAV ===== */
+.nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(13,13,26,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.nav-inner {
+    max-width: 1200px; margin: 0 auto; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between; height: 60px;
+}
+.nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; color: #fff; font-weight: 700;
+    letter-spacing: 0.5px;
+}
+.nav-logo span { color: var(--gold); }
+.nav-links { display: flex; gap: 24px; align-items: center; }
+.nav-link {
+    color: rgba(255,255,255,0.5); font-size: 13px; font-weight: 600;
+    text-decoration: none; text-transform: uppercase; letter-spacing: 0.8px;
+    transition: color 0.2s;
+}
+.nav-link:hover { color: var(--gold); }
+
+/* ===== HERO ===== */
+.hero {
+    min-height: 50vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 140px 24px 60px;
+    position: relative; z-index: 1;
+}
+.hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+}
+.hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+}
+.hero h1 em {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.hero-tagline {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 500px;
+    line-height: 1.6;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== PRODUCT GRID ===== */
+.products-section {
+    position: relative; z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 24px 80px;
+}
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+/* ===== PRODUCT CARD ===== */
+.product-card {
+    position: relative;
+    background: var(--dark-card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 28px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+}
+.product-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(212,160,23,0.06) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+}
+.product-card:hover {
+    border-color: rgba(212,160,23,0.35);
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(212,160,23,0.08);
+}
+.product-card:hover::before { opacity: 1; }
+
+.product-card.expanded {
+    border-color: var(--gold);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 50px rgba(212,160,23,0.12);
+}
+
+/* Status badge */
+.status-badge {
+    position: absolute;
+    top: 16px; right: 16px;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    z-index: 2;
+}
+.status-badge.live {
+    background: rgba(76,175,80,0.15);
+    color: #66BB6A;
+    border: 1px solid rgba(76,175,80,0.3);
+}
+.status-badge.live::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #66BB6A;
+    margin-right: 6px;
+    vertical-align: middle;
+    animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+.status-badge.coming-soon {
+    background: rgba(212,160,23,0.12);
+    color: var(--gold-light);
+    border: 1px solid rgba(212,160,23,0.25);
+}
+.status-badge.pre-launch {
+    background: rgba(156,39,176,0.12);
+    color: #CE93D8;
+    border: 1px solid rgba(156,39,176,0.25);
+}
+
+/* Card icon */
+.card-icon {
+    font-size: 3.5rem;
+    margin-bottom: 16px;
+    display: block;
+    filter: drop-shadow(0 4px 12px rgba(212,160,23,0.15));
+    transition: transform 0.4s ease;
+}
+.product-card:hover .card-icon {
+    transform: scale(1.1);
+}
+
+/* Card text */
+.card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+}
+.card-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+/* Launch button (visible on card) */
+.card-launch-btn {
+    display: inline-block;
+    padding: 10px 32px;
+    border-radius: 24px;
+    border: 2px solid rgba(212,160,23,0.3);
+    background: transparent;
+    color: var(--gold);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+}
+.card-launch-btn:hover {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: var(--dark);
+    border-color: var(--gold);
+    box-shadow: 0 4px 20px rgba(212,160,23,0.3);
+}
+
+/* ===== EXPANDED PANEL (inside card) ===== */
+.card-expanded-panel {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+    opacity: 0;
+}
+.product-card.expanded .card-expanded-panel {
+    max-height: 200px;
+    opacity: 1;
+}
+.expanded-links {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    margin-top: 20px;
+}
+.expanded-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 24px;
+    border-radius: 24px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+}
+.expanded-btn.demo-btn {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: var(--dark);
+    box-shadow: 0 4px 16px rgba(212,160,23,0.25);
+}
+.expanded-btn.demo-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 24px rgba(212,160,23,0.4);
+}
+.expanded-btn.vision-btn {
+    background: rgba(255,255,255,0.06);
+    color: var(--cream);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.expanded-btn.vision-btn:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.2);
+}
+.expanded-btn.disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+.expanded-btn svg {
+    width: 14px; height: 14px; fill: currentColor;
+}
+
+/* ===== PARTICLES (floating gold dots) ===== */
+.particle {
+    position: fixed;
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 40px 24px 32px;
+    border-top: 1px solid rgba(255,255,255,0.04);
+}
+.footer-links {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+.footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--gold); }
+.footer-copy {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 0.5px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    .product-card { padding: 32px 20px 24px; }
+    .card-icon { font-size: 2.8rem; }
+    .card-name { font-size: 1.2rem; }
+    .nav-links { display: none; }
+    .expanded-links { flex-direction: column; align-items: center; }
+}
+@media (min-width: 769px) and (max-width: 1024px) {
+    .products-grid { gap: 18px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<!-- NAV -->
+<nav class="nav">
+    <div class="nav-inner">
+        <div class="nav-logo">Simple <span>Balance</span></div>
+        <div class="nav-links">
+            <a href="https://github.com/simplebalance89-ai" target="_blank" class="nav-link">GitHub</a>
+            <a href="mailto:donatellogianelli@icloud.com" class="nav-link">Contact</a>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-eyebrow">Product Portal</div>
+    <h1>Simple <em>Balance</em></h1>
+    <p class="hero-tagline">Built different. Built by Peter.</p>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products-section">
+    <div class="products-grid">
+
+        <!-- Casa Companion -->
+        <div class="product-card" data-product="casa" onclick="toggleCard(this)">
+            <span class="status-badge live">Live</span>
+            <span class="card-icon">&#x1F9F8;</span>
+            <div class="card-name">Casa Companion</div>
+            <p class="card-desc">AI-powered learning companion for kids</p>
+            <button class="card-launch-btn" onclick="event.stopPropagation(); toggleCard(this.parentElement)">Explore</button>
+            <div class="card-expanded-panel">
+                <div class="expanded-links">
+                    <a href="https://casa-companion-demo.onrender.com" target="_blank" class="expanded-btn demo-btn" onclick="event.stopPropagation()">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        Live Demo
+                    </a>
+                    <a href="https://simplebalance89-ai.github.io/casa-companion-site/" target="_blank" class="expanded-btn vision-btn" onclick="event.stopPropagation()">
+                        <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                        Vision Site
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simple Balance Music -->
+        <div class="product-card" data-product="music" onclick="toggleCard(this)">
+            <span class="status-badge live">Live</span>
+            <span class="card-icon">&#x1F3B5;</span>
+            <div class="card-name">Simple Balance Music</div>
+            <p class="card-desc">AI music production suite for DJs & producers</p>
+            <button class="card-launch-btn" onclick="event.stopPropagation(); toggleCard(this.parentElement)">Explore</button>
+            <div class="card-expanded-panel">
+                <div class="expanded-links">
+                    <a href="https://simple-balance-music.streamlit.app" target="_blank" class="expanded-btn demo-btn" onclick="event.stopPropagation()">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        Live Demo
+                    </a>
+                    <a href="https://simplebalance89-ai.github.io/simple-balance-music/" target="_blank" class="expanded-btn vision-btn" onclick="event.stopPropagation()">
+                        <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                        Vision Site
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edge Finder -->
+        <div class="product-card" data-product="edge" onclick="toggleCard(this)">
+            <span class="status-badge coming-soon">Coming Soon</span>
+            <span class="card-icon">&#x1F3AF;</span>
+            <div class="card-name">Edge Finder</div>
+            <p class="card-desc">AI sports betting intelligence. Process over outcome.</p>
+            <button class="card-launch-btn" onclick="event.stopPropagation(); toggleCard(this.parentElement)">Explore</button>
+            <div class="card-expanded-panel">
+                <div class="expanded-links">
+                    <a href="#" class="expanded-btn demo-btn disabled" onclick="event.stopPropagation(); event.preventDefault()">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        Demo (Soon)
+                    </a>
+                    <a href="https://simplebalance89-ai.github.io/edge-finder/" target="_blank" class="expanded-btn vision-btn" onclick="event.stopPropagation()">
+                        <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                        Vision Site
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hatchling Beach -->
+        <div class="product-card" data-product="hatchling" onclick="toggleCard(this)">
+            <span class="status-badge pre-launch">Pre-Launch</span>
+            <span class="card-icon">&#x1F422;</span>
+            <div class="card-name">Hatchling Beach</div>
+            <p class="card-desc">Premium concrete sea turtle decor & gifts</p>
+            <button class="card-launch-btn" onclick="event.stopPropagation(); toggleCard(this.parentElement)">Explore</button>
+            <div class="card-expanded-panel">
+                <div class="expanded-links">
+                    <a href="#" class="expanded-btn demo-btn disabled" onclick="event.stopPropagation(); event.preventDefault()">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        Demo (Soon)
+                    </a>
+                    <a href="#" class="expanded-btn vision-btn disabled" onclick="event.stopPropagation(); event.preventDefault()">
+                        <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                        Vision (Soon)
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-links">
+        <a href="https://github.com/simplebalance89-ai" target="_blank">GitHub</a>
+        <a href="mailto:donatellogianelli@icloud.com">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 Simple Balance. All rights reserved.</div>
+</footer>
+
+<script>
+// === Card expand/collapse ===
+function toggleCard(card) {
+    const wasExpanded = card.classList.contains('expanded');
+    // Collapse all
+    document.querySelectorAll('.product-card.expanded').forEach(c => {
+        c.classList.remove('expanded');
+    });
+    // Expand clicked (if it wasn't already open)
+    if (!wasExpanded) {
+        card.classList.add('expanded');
+    }
+}
+
+// Close on click outside
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.product-card')) {
+        document.querySelectorAll('.product-card.expanded').forEach(c => {
+            c.classList.remove('expanded');
+        });
+    }
+});
+
+// === Floating particles ===
+function createParticles() {
+    const body = document.body;
+    for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.top = Math.random() * 100 + 'vh';
+        p.style.width = (Math.random() * 3 + 1) + 'px';
+        p.style.height = p.style.width;
+        p.style.animation = `particleFloat ${Math.random() * 15 + 10}s ease-in-out infinite`;
+        p.style.animationDelay = Math.random() * 10 + 's';
+        body.appendChild(p);
+    }
+}
+
+// Inject particle keyframes
+const particleStyle = document.createElement('style');
+particleStyle.textContent = `
+@keyframes particleFloat {
+    0%, 100% { opacity: 0; transform: translateY(0) translateX(0); }
+    10% { opacity: 0.4; }
+    50% { opacity: 0.15; transform: translateY(-80px) translateX(30px); }
+    90% { opacity: 0.3; }
+}`;
+document.head.appendChild(particleStyle);
+createParticles();
+
+// === Staggered card entrance ===
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+            setTimeout(() => {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }, i * 120);
+            observer.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.product-card').forEach((card, i) => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(30px)';
+    card.style.transition = 'opacity 0.6s ease, transform 0.6s ease, border-color 0.4s ease, box-shadow 0.4s ease';
+    observer.observe(card);
+});
+</script>
+
+</body>
+</html>
